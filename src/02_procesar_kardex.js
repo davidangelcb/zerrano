@@ -108,6 +108,24 @@ function clasificarUso(motivo) {
     return 'Otros';
 }
 
+function extraerComprobante(observacion) {
+    const textoObservacion = texto(observacion);
+
+    // Busca formatos como:
+    // BOLETA B001-00021560
+    // FACTURA F001-00002623
+    // B001-00021560
+    const coincidencia = textoObservacion.match(
+        /\b([BF]\d{3})\s*-\s*(\d{1,8})\b/i
+    );
+
+    if (!coincidencia) {
+        return null;
+    }
+
+    return `${coincidencia[1].toUpperCase()}-${coincidencia[2].padStart(8, '0')}`;
+}
+
 const subtotales = filas.filter(esSubtotal);
 const movimientos = filas.filter(fila => !esSubtotal(fila));
 
@@ -124,6 +142,9 @@ const eventos = movimientos.map((fila, indice) => {
     const codigoInterno = texto(fila['COD. INTERNO']);
     const nombreItem = texto(fila['INSUMO / PRODUCTO']);
     const almacen = texto(fila['ALMACEN']);
+
+    const observacion = texto(fila['OBSERVACION']);
+    const saleCode = extraerComprobante(observacion);
 
     const itemId = codigoInterno ||
         `SIN_CODIGO:${normalizarIdentificador(nombreItem) || `FILA_${indice + 2}`}`;
@@ -169,8 +190,10 @@ const eventos = movimientos.map((fila, indice) => {
         stock: numero(fila['STOCK']),
         stock_value: numero(fila['STOCK VALORIZADO']),
 
-        document_reference: texto(fila['OBSERVACION']).match(/Nº:\s*(\d+)/i)?.[1] || null,
-        sale_code: null,
+        document_reference: observacion.match(/Nº:\s*(\d+)/i)?.[1] || null,
+        sale_code: saleCode,
+        observation: observacion || null,
+        enrichment_status: 'pending',
         sale_product_id: texto(fila['ID PRODUCTO VENTA']) || null,
         base_recipe_id: null,
         store: texto(fila['TIENDA']) || null

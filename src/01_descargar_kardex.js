@@ -93,8 +93,8 @@ async function descargarKardex() {
     await page.locator('#fechaDeKardex').waitFor({ state: 'visible' });
 
     const fecha = fechaLocal();
-    const rango = `${fecha.visible} al ${fecha.visible}`;
-    const campoFecha = page.locator('#fechaDeKardex');
+    console.log('Fecha local:', fecha.iso, fecha.visible);
+const rango = `${fecha.visible} 00:00 al ${fecha.visible} 23:59`;    const campoFecha = page.locator('#fechaDeKardex');
 
     console.log('Rango diario solicitado:', rango);
 

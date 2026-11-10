@@ -117,7 +117,23 @@ async function main() {
     let totalDuplicados = 0;
 
     for (let i = 0; i < pendientes.length; i += TAMANO_LOTE) {
-        const lote = pendientes.slice(i, i + TAMANO_LOTE);
+        
+        const lote = pendientes
+                                .slice(i, i + TAMANO_LOTE)
+                                .map(evento => {
+                                    const {
+                                        enrichment_stage,
+                                        enrichment_attempts,
+                                        enrichment_reason,
+                                        enrichment_status,
+                                        observation,
+                                        sale_cost,
+                                        ...eventoEnviar
+                                    } = evento;
+
+                                    return eventoEnviar;
+                                });
+
         const numeroLote = Math.floor(i / TAMANO_LOTE) + 1;
 
         const respuesta = await fetch(URL_COLECTOR, {
