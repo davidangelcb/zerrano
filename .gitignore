@@ -9,7 +9,17 @@ node_modules/
 
 # Logs
 logs/
+# Dependencias
+node_modules/
+
+# Variables de entorno y credenciales
+.env
+.env.*
+!.env.example
+
+# Logs
 *.log
+logs/
 
 # Estado local y datos de ejecución
 data/state/
@@ -18,3 +28,10 @@ data/processed/
 
 # Archivos temporales
 *.tmp
+*.temp
+
+# Archivos del sistema y editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
